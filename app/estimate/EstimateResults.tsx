@@ -1,6 +1,7 @@
 import { DAYS_PER_MONTH, HOURS_PER_MONTH, OPTION_IDS } from "@/lib/config";
 import type { EstimateResult } from "@/lib/estimate";
 import { money, titleCase } from "@/lib/format";
+import { ElasticityChart } from "./ElasticityChart";
 
 export function EstimateResults({ result, stale }: { result: EstimateResult; stale: boolean }) {
   const cheapest = result.options[result.cheapest];
@@ -45,6 +46,8 @@ export function EstimateResults({ result, stale }: { result: EstimateResult; sta
           <p>{result.recommendation.deploymentReason}</p>
         </div>
       </div>
+
+      <ElasticityChart result={result} />
 
       <div className="table-head">
         <h3 className="panel-title panel-title--small">Monthly cost by option</h3>
