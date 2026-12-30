@@ -158,7 +158,7 @@ Pages: `/` console homepage · `/estimate` form, results, charts, mixed plan, br
 
 - Live app: <https://cloudwise-hazel.vercel.app>
 - Live health check: <https://cloudwise-hazel.vercel.app/health>
-- Architecture diagram: [`docs/architecture.svg`](docs/architecture.svg)
+- Architecture diagram: [PNG](docs/architecture.png) · [PDF](docs/architecture.pdf) · [SVG source](docs/architecture.svg)
 - Database: Neon `cloudwise-db` (Free, `sin1`) via the Vercel Marketplace integration, connected to Vercel project `cloudwise`; table schema in [`db/schema.sql`](db/schema.sql)
 - Environment names: [`.env.example`](.env.example)
 - Core files: [`lib/config.ts`](lib/config.ts) · [`lib/estimate.ts`](lib/estimate.ts) · [`lib/rules.ts`](lib/rules.ts) · [`lib/estimate.test.ts`](lib/estimate.test.ts) · [`lib/breakeven.ts`](lib/breakeven.ts)
