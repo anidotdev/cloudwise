@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { TEMPLATES, type ScenarioInput, type Template } from "@/lib/config";
 import { estimate, type EstimateResult } from "@/lib/estimate";
 import { validateInput } from "@/lib/validate";
-import { EstimateResults } from "./EstimateResults";
+import { EstimateResults } from "@/components/EstimateResults";
 
 interface FormState {
   templateId: string | null;

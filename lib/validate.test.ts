@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { TEMPLATES } from "./config.ts";
-import { MAX_INPUT, validateInput } from "./validate.ts";
+import {
+  MAX_INPUT,
+  MAX_SCENARIO_NAME,
+  validateInput,
+  validateScenario,
+} from "./validate.ts";
 
 const valid = TEMPLATES[0].input;
 
@@ -99,3 +104,36 @@ test("validation accepts values at the upper limit and rejects anything above it
   expectError({ ...valid, storage: MAX_INPUT + 1 }, /storage must be a non-negative number up to 1000000/);
   expectError({ ...valid, out: Number.MAX_VALUE }, /out must be a non-negative number up to 1000000/);
 });
+
+test("scenario validation trims the name and accepts a valid input", () => {
+  const result = validateScenario({ name: "  College ERP  ", input: valid });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.name, "College ERP");
+    assert.deepEqual(result.input, valid);
+  }
+});
+
+test("scenario validation rejects missing, blank, long or non-text names", () => {
+  expectScenarioError({ input: valid }, /name must be text between 1 and 80 characters/);
+  expectScenarioError({ name: "   ", input: valid }, /name must be text/);
+  expectScenarioError({ name: 42, input: valid }, /name must be text/);
+  expectScenarioError(
+    { name: "x".repeat(MAX_SCENARIO_NAME + 1), input: valid },
+    /name must be text between 1 and 80 characters/,
+  );
+});
+
+test("scenario validation rejects a bad input and names the input field", () => {
+  expectScenarioError({ name: "Bad", input: { ...valid, users: -1 } }, /^input: users must be a non-negative number/);
+  expectScenarioError({ name: "Bad", input: null }, /^input: Request body must be a JSON object/);
+  expectScenarioError(null, /Request body must be a JSON object/);
+});
+
+function expectScenarioError(body: unknown, pattern: RegExp) {
+  const result = validateScenario(body);
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.match(result.error, pattern);
+  }
+}

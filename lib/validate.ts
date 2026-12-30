@@ -66,3 +66,38 @@ export function validateInput(body: unknown): ValidationResult {
     },
   };
 }
+
+export const MAX_SCENARIO_NAME = 80;
+
+export type ScenarioValidationResult =
+  | { ok: true; name: string; input: ScenarioInput }
+  | { ok: false; error: string };
+
+export function validateScenario(body: unknown): ScenarioValidationResult {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return { ok: false, error: "Request body must be a JSON object." };
+  }
+
+  const data = body as Record<string, unknown>;
+  if (typeof data.name !== "string") {
+    return {
+      ok: false,
+      error: `name must be text between 1 and ${MAX_SCENARIO_NAME} characters.`,
+    };
+  }
+
+  const name = data.name.trim();
+  if (name.length < 1 || name.length > MAX_SCENARIO_NAME) {
+    return {
+      ok: false,
+      error: `name must be text between 1 and ${MAX_SCENARIO_NAME} characters.`,
+    };
+  }
+
+  const parsed = validateInput(data.input);
+  if (!parsed.ok) {
+    return { ok: false, error: `input: ${parsed.error}` };
+  }
+
+  return { ok: true, name, input: parsed.input };
+}
