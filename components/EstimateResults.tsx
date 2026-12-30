@@ -1,7 +1,10 @@
 import { DAYS_PER_MONTH, HOURS_PER_MONTH, OPTION_IDS } from "@/lib/config";
 import type { EstimateResult } from "@/lib/estimate";
 import { money, titleCase } from "@/lib/format";
+import { BreakEvenChart } from "./BreakEvenChart";
 import { ElasticityChart } from "./ElasticityChart";
+import { MixedPlan } from "./MixedPlan";
+import { PrintButton } from "./PrintButton";
 import { SaveScenarioForm } from "./SaveScenarioForm";
 
 export function EstimateResults({
@@ -23,7 +26,10 @@ export function EstimateResults({
 
       <div className="results-top">
         <div>
-          <p className="label">Recommendation</p>
+          <div className="results-kicker">
+            <p className="label">Recommendation</p>
+            <PrintButton />
+          </div>
           <h2 id="results-title" className="result-title">
             {result.recommendation.service} <span className="result-join">on</span>{" "}
             <span className="result-deployment">
@@ -40,6 +46,11 @@ export function EstimateResults({
           <span className="readout-sub">{cheapest.label} · per month</span>
         </div>
       </div>
+
+      <p className="result-context">
+        Peak {result.peakRps} req/s · average {result.averageRps} req/s · {result.input.users}{" "}
+        users · {result.input.storage} GB storage · {result.input.out} GB data out
+      </p>
 
       {stale && (
         <p className="stale-note">Showing the previous result. Press Update estimate to refresh.</p>
@@ -112,6 +123,9 @@ export function EstimateResults({
           })}
         </tbody>
       </table>
+
+      <MixedPlan result={result} />
+      <BreakEvenChart result={result} />
 
       {showSave && <SaveScenarioForm input={result.input} disabled={stale} />}
     </section>

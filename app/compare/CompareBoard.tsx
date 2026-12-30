@@ -61,6 +61,11 @@ export function CompareBoard({
       b: money(resultB.savedByScaling),
     },
     {
+      label: "Best mixed total",
+      a: resultA.mixed.eligible ? money(resultA.mixed.total) : "Not eligible",
+      b: resultB.mixed.eligible ? money(resultB.mixed.total) : "Not eligible",
+    },
+    {
       label: "Breach hours (IaaS)",
       a: breachLabel(resultA.curves.iaas.breachHours),
       b: breachLabel(resultB.curves.iaas.breachHours),
