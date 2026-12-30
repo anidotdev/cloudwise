@@ -1,0 +1,36 @@
+:root {
+  --page: #e3e5e7;
+  --panel: #eef0f1;
+  --ink: #333538;
+  --screen: #3a3c3f;
+  --lamp: #ff6a3d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+main {
+  padding: 48px 24px;
+}
