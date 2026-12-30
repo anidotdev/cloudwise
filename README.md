@@ -162,7 +162,7 @@ Pages: `/` console homepage · `/estimate` form, results, charts, mixed plan, br
 - Database: Neon `cloudwise-db` (Free, `sin1`) via the Vercel Marketplace integration, connected to Vercel project `cloudwise`; table schema in [`db/schema.sql`](db/schema.sql)
 - Environment names: [`.env.example`](.env.example)
 - Core files: [`lib/config.ts`](lib/config.ts) · [`lib/estimate.ts`](lib/estimate.ts) · [`lib/rules.ts`](lib/rules.ts) · [`lib/estimate.test.ts`](lib/estimate.test.ts) · [`lib/breakeven.ts`](lib/breakeven.ts)
-- Repository: local Git `main` branch; not pushed to GitHub (the build contract says not to push). No custom domain.
+- Source code (GitHub): <https://github.com/anidotdev/cloudwise> (`main` branch). No custom domain. Vercel deploys are currently made with the Vercel CLI, not a GitHub auto-deploy integration.
 
 ## 8. Declaration with AI tools
 
@@ -225,4 +225,4 @@ Audit date: 30 December 2026. Read-only review of the whole repository, re-check
 
 **Lean:** about -10 lines possible; no dependencies removable.
 
-**Not checked:** an automated Neon integration test (the live path was checked manually), the native print dialog/PDF output (print CSS and `window.print()` wiring were checked instead), OS-level `prefers-reduced-motion` emulation, and any remote Git push (the repo is local by contract).
+**Not checked:** an automated Neon integration test (the live path was checked manually), the native print dialog/PDF output (print CSS and `window.print()` wiring were checked instead), OS-level `prefers-reduced-motion` emulation, and GitHub-to-Vercel auto-deploy (the repository is on GitHub, but Vercel is deployed via CLI).
