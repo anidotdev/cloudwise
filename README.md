@@ -79,16 +79,16 @@ What is deliberately not used: IaaS VMs, containers/Kubernetes, on-premise hosti
 | Resource | Plan used | Cost | Card required | Notes |
 |---|---|---|---|---|
 | Hosting, CDN, serverless functions, HTTPS | Vercel Hobby | $0 | No | Vercel builds and serves the app from a `*.vercel.app` URL. |
-| Postgres database | Neon Free | $0 | No | Holds one small table within the free tier's usage allowance. |
+| Postgres database | Neon Free (`free_v3`) via the Vercel Marketplace Neon integration | $0 | No | Resource `cloudwise-db`, region `sin1`, Neon Auth and Realtime off. Holds one small `scenarios` table within the free plan. |
 | Fonts | `next/font/google`, self-hosted at build | $0 | No | Barlow Condensed, Geist, IBM Plex Mono. |
 | Domain | `cloudwise-hazel.vercel.app` | $0 | No | No custom domain bought. |
 | Libraries | Open source (Next.js, React, `@neondatabase/serverless`) | $0 | No | No paid API, auth, UI, chart or state library. |
 
-Monthly cost = Vercel Hobby $0 + Neon Free $0 + fonts $0 + domain $0 = **$0 (₹0) per month**. The repository creates no paid resource and needs no payment card.
+Monthly cost = Vercel Hobby $0 + Neon Free $0 + fonts $0 + domain $0 = **$0 (₹0) per month**. The repository creates no paid resource and needs no payment card; the Neon resource was provisioned on the Free plan with no paid add-on.
 
-Live proof checked on 30 December 2026: `https://cloudwise-hazel.vercel.app/` returned HTTP 200, `GET /api/health` returned HTTP 200, and `POST /api/estimate` returned the reference case (`PaaS`, `public`, PaaS total `8340`, mixed compute `7056`).
+Live proof checked on 30 December 2026: `https://cloudwise-hazel.vercel.app/` returned HTTP 200, `GET /api/health` returned HTTP 200, and `POST /api/estimate` returned the reference case (`PaaS`, `public`, PaaS total `8340`, mixed compute `7056`). The Neon-backed path was also verified locally and on production: `POST /api/scenarios` returned `201`, and `/scenario/{id}` and `/compare` returned `200` with the saved inputs recomputed. The production database contains two seeded demo scenarios, "College ERP" and "Food delivery".
 
-Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. Also, the CLI deployment was made before `DATABASE_URL` and `ROLL_NO` were set on Vercel, so saving/compare return a clear "not configured" notice until those two environment variables are added and the project is redeployed.
+Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. `DATABASE_URL` is now set on Vercel for Production, Preview and Development, so saving and compare work live. `ROLL_NO` is still unset, so `/health` currently returns `"roll_no": ""`; the CLI deployment also has no Git commit variable, so `commit` is `"local"` until a Git-based deploy or that variable is added.
 
 ## 5. Scaling to 800 users and what fails first
 
@@ -113,23 +113,34 @@ Fix order if this grows past a demo: add rate limiting and retention/pagination 
 
 Requirements: Node 22+ (tested on Node 22.24), pnpm 12+ (`corepack enable pnpm`), and a free Neon Postgres database for save/compare. Vercel CLI or a Vercel account is only needed to deploy.
 
+**Already provisioned for this project** (30 December 2026):
+
+- Neon Free (`free_v3`) was installed from the Vercel Marketplace integration for the `cloudwise` project. The resource is `cloudwise-db`, region `sin1`, with Neon Auth and Realtime turned off.
+- Vercel added `DATABASE_URL` (plus related Neon variables) to Production, Preview and Development and connected the resource to the project.
+- `vercel env pull` wrote development credentials to `.env.local`. That file is git-ignored; never commit it.
+- The `scenarios` table was created automatically on the first query, and two demo rows are seeded: `College ERP` and `Food delivery`.
+- Still missing: `ROLL_NO`. Set it on Vercel (and in `.env.local` if you want it locally) and redeploy with `pnpm dlx vercel@latest deploy --prod --yes`.
+
+To set up a fresh copy from scratch, install Neon from the Vercel Marketplace (or create a free Neon project), connect it so `DATABASE_URL` is added, then:
+
 ```bash
 pnpm install
-cp .env.example .env.local   # fill in the two values below
-pnpm dev                     # http://localhost:3000
+pnpm dlx vercel@latest env pull .env.local   # or copy .env.example and fill the values
+# add ROLL_NO=your_roll_number to .env.local
+pnpm dev                                      # http://localhost:3000
 ```
 
 Environment variables:
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | For save/compare | Neon Postgres connection string. The `scenarios` table is created automatically on first query (`CREATE TABLE IF NOT EXISTS`); `db/schema.sql` has the same schema for manual setup. |
-| `ROLL_NO` | Shown by `/health` | Your roll number; returned as `roll_no`. |
-| `VERCEL_GIT_COMMIT_SHA` | Optional | Set by Vercel on Git-based deploys. `/health` returns its first 7 characters, or `"local"` when missing. |
+| `DATABASE_URL` | For save/compare | Neon Postgres connection string. Already set by the Neon integration on Vercel and in `.env.local`. The `scenarios` table is created automatically on first query (`CREATE TABLE IF NOT EXISTS`); `db/schema.sql` has the same schema for manual setup. |
+| `ROLL_NO` | Shown by `/health` | Your roll number; returned as `roll_no`. Not set yet. |
+| `VERCEL_GIT_COMMIT_SHA` | Optional | Set by Vercel on Git-based deploys. `/health` returns its first 7 characters, or `"local"` when missing. With a CLI deploy it is `"local"`. |
 
 Commands: `pnpm test` (32 tests through `node --test`; Node runs the TypeScript test files directly), `pnpm lint`, `pnpm build`, `pnpm start`.
 
-Vercel deployment: set `DATABASE_URL` and `ROLL_NO` in the project's Environment Variables, then redeploy. The live URL is already serving the app; saving/compare and the roll number in `/health` are the only parts waiting on those two values.
+Vercel deployment: `DATABASE_URL` is already set; add `ROLL_NO` in the project's Environment Variables (or `pnpm dlx vercel@latest env add ROLL_NO production`), then redeploy. Until then `/health` returns `"roll_no": ""`; saving, scenario pages and compare already work live against Neon.
 
 Endpoints:
 
@@ -148,7 +159,7 @@ Pages: `/` console homepage · `/estimate` form, results, charts, mixed plan, br
 - Live app: <https://cloudwise-hazel.vercel.app>
 - Live health check: <https://cloudwise-hazel.vercel.app/api/health>
 - Architecture diagram: [`docs/architecture.svg`](docs/architecture.svg)
-- Database schema: [`db/schema.sql`](db/schema.sql)
+- Database: Neon `cloudwise-db` (Free, `sin1`) via the Vercel Marketplace integration, connected to Vercel project `cloudwise`; table schema in [`db/schema.sql`](db/schema.sql)
 - Environment names: [`.env.example`](.env.example)
 - Core files: [`lib/config.ts`](lib/config.ts) · [`lib/estimate.ts`](lib/estimate.ts) · [`lib/rules.ts`](lib/rules.ts) · [`lib/estimate.test.ts`](lib/estimate.test.ts) · [`lib/breakeven.ts`](lib/breakeven.ts)
 - Repository: local Git `main` branch; not pushed to GitHub (the build contract says not to push). No custom domain.
@@ -170,7 +181,7 @@ The submitting student should add any other tools they used, fill in their name 
 
 See the audit report below; it is a read-only review of the whole repository at this commit.
 
-Audit date: 30 December 2026. Read-only review of the whole repository.
+Audit date: 30 December 2026. Read-only review of the whole repository, re-checked after the Neon database was provisioned and the live save/read path was verified.
 
 **What this repo does:** It recommends a cloud service and deployment model, prices five options over a 24-hour scaling simulation, and saves scenario inputs for comparison. Assumed load: 800 distinct users over a demo day with bursty concurrency (tens of simultaneous requests), not 800 requests per second.
 
@@ -184,11 +195,11 @@ Audit date: 30 December 2026. Read-only review of the whole repository.
    - **Fix:** Add a small per-IP or per-token rate limit and a retention or pagination rule before public promotion. The existing loop is already bounded by validation; only the write volume is open.
    - **If we skip it:** A single abuser can exhaust the free database tier; this is the first failure in the 800-user scaling section.
 
-2. **The Neon save/read path has no automated test and has not run live** (`lib/db.ts`, `app/api/scenarios/route.ts`, `app/scenario/[id]/page.tsx`, `app/compare/page.tsx`)
+2. **The Neon save/read path has no automated test** (`lib/db.ts`, `app/api/scenarios/route.ts`, `app/scenario/[id]/page.tsx`, `app/compare/page.tsx`)
    - **What this is:** `saveScenario`, `getScenario`, and `listScenarios` are the only code that talks to Neon.
-   - **Problem:** No `DATABASE_URL` was available during development, and the first Vercel deploy was also made before the variable was set. A SQL or driver-shape mistake would pass all 32 unit tests and the build, then fail on the first real save. The 503/400 error paths and UI were checked in the browser; a successful insert, read, and compare were not.
-   - **Fix:** Add a small integration test that runs save → get → list against a Neon test branch, and set `DATABASE_URL` plus `ROLL_NO` on Vercel and redeploy. Verify one save and one compare in the browser.
-   - **If we skip it:** Save and compare remain unproven until the viva demo, which is the riskiest moment to discover a query issue.
+   - **Problem:** The live path has now been checked manually (browser save from `/estimate`, `/scenario/{id}`, `/compare`, and a production `POST /api/scenarios` returning `201`), but none of the 32 unit tests touches Neon. A future SQL or driver change would pass tests and build, then fail only at runtime.
+   - **Fix:** Add a small integration test that runs save → get → list → delete against a Neon test branch, and include `DATABASE_URL` in the test environment. Keep the manual smoke check as a backstop.
+   - **If we skip it:** A database regression is caught only when someone saves a scenario manually, not by `pnpm test`.
 
 3. **Two assumption flags do not change any calculation** (`lib/config.ts` `ASSUMPTIONS.billFromHourOrdered`, `ASSUMPTIONS.breachUtilisation`)
    - **What this is:** Three assumptions live in config. `storageAndTransfer` is read by `makeOption`; the other two are only shown in notes.
@@ -210,8 +221,8 @@ Audit date: 30 December 2026. Read-only review of the whole repository.
    - **Fix:** Export `round2` and `hourLabel` from `lib/format.ts` and import them; about ten lines leaner. No dependencies change.
    - **If we skip it:** Slightly more editing for the next change; no wrong result today.
 
-**Verdict:** Healthy for the hackathon demo. Fix the save-endpoint abuse risk and run the Neon path live before calling it production-ready.
+**Verdict:** Healthy for the hackathon demo. The Neon path is provisioned and verified live; add save-endpoint rate limiting/retention and an automated Neon integration test before calling it production-ready.
 
 **Lean:** about -10 lines possible; no dependencies removable.
 
-**Not checked:** live Neon save → get → list (no `DATABASE_URL` available), the native print dialog/PDF output (print CSS and `window.print()` wiring were checked instead), OS-level `prefers-reduced-motion` emulation, and any remote Git push (the repo is local by contract).
+**Not checked:** an automated Neon integration test (the live path was checked manually), the native print dialog/PDF output (print CSS and `window.print()` wiring were checked instead), OS-level `prefers-reduced-motion` emulation, and any remote Git push (the repo is local by contract).
