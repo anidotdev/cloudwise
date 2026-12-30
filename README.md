@@ -88,7 +88,7 @@ Monthly cost = Vercel Hobby $0 + Neon Free $0 + fonts $0 + domain $0 = **$0 (₹
 
 Live proof checked on 30 December 2026: `https://cloudwise-hazel.vercel.app/` returned HTTP 200, `GET /api/health` returned HTTP 200, and `POST /api/estimate` returned the reference case (`PaaS`, `public`, PaaS total `8340`, mixed compute `7056`). The Neon-backed path was also verified locally and on production: `POST /api/scenarios` returned `201`, and `/scenario/{id}` and `/compare` returned `200` with the saved inputs recomputed. The production database contains two seeded demo scenarios, "College ERP" and "Food delivery".
 
-Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. `DATABASE_URL` is now set on Vercel for Production, Preview and Development, so saving and compare work live. `ROLL_NO` is still unset, so `/health` currently returns `"roll_no": ""`; the CLI deployment also has no Git commit variable, so `commit` is `"local"` until a Git-based deploy or that variable is added.
+Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. `DATABASE_URL` is now set on Vercel for Production, Preview and Development, so saving and compare work live. `ROLL_NO` is set to `2500321540023` in all three environments, so `/health` returns that roll number; the CLI deployment has no Git commit variable, so `commit` is `"local"` until a Git-based deploy or that variable is added.
 
 ## 5. Scaling to 800 users and what fails first
 
@@ -119,7 +119,7 @@ Requirements: Node 22+ (tested on Node 22.24), pnpm 12+ (`corepack enable pnpm`)
 - Vercel added `DATABASE_URL` (plus related Neon variables) to Production, Preview and Development and connected the resource to the project.
 - `vercel env pull` wrote development credentials to `.env.local`. That file is git-ignored; never commit it.
 - The `scenarios` table was created automatically on the first query, and two demo rows are seeded: `College ERP` and `Food delivery`.
-- Still missing: `ROLL_NO`. Set it on Vercel (and in `.env.local` if you want it locally) and redeploy with `pnpm dlx vercel@latest deploy --prod --yes`.
+- `ROLL_NO=2500321540023` is set on Vercel for Production, Preview and Development and in `.env.local`; `/health` returns it after the production redeploy.
 
 To set up a fresh copy from scratch, install Neon from the Vercel Marketplace (or create a free Neon project), connect it so `DATABASE_URL` is added, then:
 
@@ -135,12 +135,12 @@ Environment variables:
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | For save/compare | Neon Postgres connection string. Already set by the Neon integration on Vercel and in `.env.local`. The `scenarios` table is created automatically on first query (`CREATE TABLE IF NOT EXISTS`); `db/schema.sql` has the same schema for manual setup. |
-| `ROLL_NO` | Shown by `/health` | Your roll number; returned as `roll_no`. Not set yet. |
+| `ROLL_NO` | Shown by `/health` | Your roll number; returned as `roll_no`. Set to `2500321540023` on Vercel (Production, Preview, Development) and in `.env.local`. |
 | `VERCEL_GIT_COMMIT_SHA` | Optional | Set by Vercel on Git-based deploys. `/health` returns its first 7 characters, or `"local"` when missing. With a CLI deploy it is `"local"`. |
 
 Commands: `pnpm test` (32 tests through `node --test`; Node runs the TypeScript test files directly), `pnpm lint`, `pnpm build`, `pnpm start`.
 
-Vercel deployment: `DATABASE_URL` is already set; add `ROLL_NO` in the project's Environment Variables (or `pnpm dlx vercel@latest env add ROLL_NO production`), then redeploy. Until then `/health` returns `"roll_no": ""`; saving, scenario pages and compare already work live against Neon.
+Vercel deployment: `DATABASE_URL` and `ROLL_NO` are already set for Production, Preview and Development. After changing either value, redeploy with `pnpm dlx vercel@latest deploy --prod --yes`. `/health` returns `"roll_no": "2500321540023"`; saving, scenario pages and compare work live against Neon.
 
 Endpoints:
 
@@ -170,10 +170,10 @@ AI tools used: **OpenCode coding agent** running **DeepSeek V4.1 Flash** (Token 
 
 The project idea, parameters, formulas, recommendation rules, test expectations, palette and scope came from the student's Cloud Hackathon 2026 build contract. All prices are fictional (ABES Cloud rate card). No company website, logo, copy or image was copied; the homepage uses only CSS and inline SVG. The AI did not add any paid service, paid plan or payment card.
 
-The submitting student should add any other tools they used, fill in their name and roll number, and be able to explain every file and make a live change in the viva:
+The submitting student should add any other tools they used, fill in their name, and be able to explain every file and make a live change in the viva:
 
 - Student name: ______________________
-- Roll number: ______________________ (also set `ROLL_NO`)
+- Roll number: **2500321540023** (also set as `ROLL_NO`)
 - Other AI tools, if any: ______________________
 - Signature / date: ______________________
 
