@@ -2087,11 +2087,11 @@ legend {
 }
 
 /* Print: a clean report for window.print() / Save as PDF. */
-@media print {
-  @page {
-    margin: 14mm;
-  }
+@page {
+  margin: 14mm;
+}
 
+@media print {
   html,
   body {
     background: #ffffff !important;
@@ -2137,6 +2137,10 @@ legend {
   .panel {
     background: #ffffff !important;
     box-shadow: none !important;
+  }
+
+  .estimate-layout {
+    display: block !important;
   }
 
   .results-panel {

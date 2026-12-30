@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 700" width="1040" height="700" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">CloudWise architecture</title>
+  <desc id="arch-desc">The browser React UI talks over HTTPS to Next.js on Vercel Hobby. Both the browser and the Next.js pages and API routes use the same pure estimate engine. Next.js stores scenario inputs in Neon Postgres.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#55585c" />
+    </marker>
+    <marker id="arrow-lamp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9a3416" />
+    </marker>
+    <style>
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sans { font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .head { font-family: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; font-weight: 700; }
+      .label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: 1.4px; fill: #5d6166; }
+      .item { font-family: "Geist", system-ui, sans-serif; font-size: 13.5px; fill: #333538; }
+      .item-light { font-family: "Geist", system-ui, sans-serif; font-size: 13.5px; fill: #d5d8db; }
+      .note { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.5px; fill: #5d6166; }
+      .note-light { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.5px; fill: #b9bec3; }
+      .panel { fill: #EEF0F1; stroke: #b9bdc1; stroke-width: 1; }
+      .edge-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; fill: #55585c; }
+    </style>
+  </defs>
+
+  <rect width="1040" height="700" fill="#E3E5E7" />
+
+  <text x="40" y="48" class="head" font-size="34" fill="#333538">CloudWise architecture</text>
+  <text x="40" y="72" class="sans" font-size="14" fill="#55585c">One pure estimate engine, used by the browser, the server pages, and the API routes.</text>
+  <rect x="800" y="28" width="200" height="30" rx="6" fill="#3A3C3F" />
+  <text x="900" y="47" text-anchor="middle" class="note-light">CLOUD HACKATHON 2026</text>
+
+  <!-- Row 1: Browser, Vercel app, Neon -->
+  <rect x="40" y="104" width="270" height="196" rx="10" class="panel" />
+  <text x="60" y="130" class="label">CLIENT · BROWSER</text>
+  <text x="60" y="158" class="head" font-size="25" fill="#333538">React UI</text>
+  <text x="60" y="184" class="item">Homepage console</text>
+  <text x="60" y="204" class="item">Estimate form + validation</text>
+  <text x="60" y="224" class="item">Elasticity + break-even charts</text>
+  <text x="60" y="244" class="item">Save scenario + print to PDF</text>
+  <text x="60" y="276" class="note">Service model: web UI (SaaS-style)</text>
+
+  <rect x="385" y="104" width="270" height="196" rx="10" fill="#3A3C3F" stroke="#242629" />
+  <text x="405" y="130" class="label" fill="#d5d8db">APP LAYER · VERCEL HOBBY</text>
+  <text x="405" y="158" class="head" font-size="25" fill="#f7f8f9">Next.js App Router</text>
+  <text x="405" y="184" class="item-light">Pages: estimate, compare, scenario</text>
+  <text x="405" y="204" class="item-light">APIs: estimate, scenarios, health</text>
+  <text x="405" y="224" class="item-light">CDN for static pages and fonts</text>
+  <text x="405" y="244" class="item-light">No server or OS to patch</text>
+  <text x="405" y="276" class="note-light">Service model: PaaS · $0 Hobby tier</text>
+
+  <rect x="730" y="104" width="270" height="196" rx="10" class="panel" />
+  <text x="750" y="130" class="label">DATA LAYER · NEON POSTGRES</text>
+  <text x="750" y="158" class="head" font-size="25" fill="#333538">scenarios table</text>
+  <text x="750" y="184" class="item">id uuid · name text · input jsonb</text>
+  <text x="750" y="204" class="item">created_at timestamptz</text>
+  <text x="750" y="224" class="item">Inputs only; results recomputed</text>
+  <text x="750" y="244" class="item">lib/db.ts · HTTP driver, no pool</text>
+  <text x="750" y="276" class="note">Managed DBaaS (PaaS) · Neon Free · $0</text>
+
+  <!-- Row 2: shared pure engine -->
+  <rect x="205" y="372" width="630" height="176" rx="10" class="panel" />
+  <rect x="205" y="372" width="630" height="5" rx="2" fill="#FF6A3D" />
+  <text x="228" y="402" class="label">SHARED ENGINE · IN-PROCESS MODULE · NO EXTRA SERVICE</text>
+  <text x="228" y="430" class="head" font-size="25" fill="#333538">Pure TypeScript calculation</text>
+
+  <text x="228" y="458" class="item">lib/config.ts — rates, templates, assumptions</text>
+  <text x="228" y="478" class="item">lib/rules.ts — ordered recommendations</text>
+  <text x="228" y="498" class="item">lib/estimate.ts — 24h simulation + options</text>
+  <text x="228" y="518" class="item">lib/breakeven.ts — 36-month cash view</text>
+
+  <text x="570" y="458" class="item">lib/validate.ts — input checks</text>
+  <text x="570" y="478" class="item">lib/format.ts — money and dates</text>
+  <text x="570" y="498" class="item">Tests: estimate + breakeven</text>
+  <text x="570" y="518" class="item">32 node --test checks</text>
+
+  <text x="228" y="538" class="note">Same pure functions run in the browser bundle and in server code. lib/db.ts is server-only.</text>
+
+  <!-- Arrows -->
+  <line x1="312" y1="186" x2="383" y2="186" stroke="#55585c" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text x="347" y="172" text-anchor="middle" class="edge-label">HTTPS</text>
+  <text x="347" y="206" text-anchor="middle" class="note">pages + API</text>
+
+  <line x1="657" y1="186" x2="728" y2="186" stroke="#55585c" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text x="692" y="172" text-anchor="middle" class="edge-label">SQL</text>
+  <text x="692" y="206" text-anchor="middle" class="note">inputs only</text>
+
+  <line x1="520" y1="302" x2="520" y2="370" stroke="#55585c" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text x="534" y="342" class="edge-label">IMPORTS PURE FUNCTIONS</text>
+  <text x="534" y="358" class="note">server pages + route handlers</text>
+
+  <path d="M 165 302 L 165 348 L 335 348 L 335 369" fill="none" stroke="#9a3416" stroke-width="1.6" marker-start="url(#arrow-lamp)" marker-end="url(#arrow-lamp)" />
+  <text x="182" y="338" class="edge-label" fill="#9a3416">IMPORTS ESTIMATE + VALIDATE</text>
+
+  <!-- Bottom strip -->
+  <rect x="40" y="592" width="960" height="78" rx="10" class="panel" />
+  <text x="62" y="620" class="label">LOCAL + BUILD</text>
+  <text x="62" y="643" class="item">pnpm test · pnpm lint · pnpm build</text>
+
+  <text x="395" y="620" class="label">DEPLOY</text>
+  <text x="395" y="643" class="item">Vercel Hobby (PaaS) · static + serverless</text>
+
+  <text x="738" y="620" class="label">RUNNING COST</text>
+  <text x="738" y="643" class="item">$0/month · Vercel Hobby + Neon Free</text>
+
+  <line x1="370" y1="608" x2="370" y2="654" stroke="#c5c9cd" stroke-width="1" />
+  <line x1="714" y1="608" x2="714" y2="654" stroke="#c5c9cd" stroke-width="1" />
+</svg>
