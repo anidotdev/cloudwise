@@ -70,7 +70,7 @@ Flow in one line each:
 - `/` is a static Server Component page. It calls `estimate()` for both templates at build time and passes the results to `HomeConsole`, which switches templates in the browser without another calculation.
 - `/estimate` renders the initial College ERP result, then edits and template keys run the same `validateInput()` and `estimate()` functions in the browser. `POST /api/estimate` exposes the identical validation and calculation to other clients.
 - `POST /api/scenarios` validates the name and inputs, checks `DATABASE_URL`, then writes one row with `crypto.randomUUID()`. `/scenario/[id]` and `/compare` read rows on the server, validate the stored JSON again, and recompute results with `estimate()`.
-- `GET /api/health` reads `ROLL_NO` and the first 7 characters of `VERCEL_GIT_COMMIT_SHA` per request, falling back to `"local"`.
+- `GET /health` reads `ROLL_NO` and the first 7 characters of `VERCEL_GIT_COMMIT_SHA` per request, falling back to `"local"`. `/api/health` is kept as an alias.
 
 What is deliberately not used: IaaS VMs, containers/Kubernetes, on-premise hosting, login/auth, an ORM, a UI kit, a chart library, a state library, or uploaded images. None is needed for this scope, and each would add cost or code to explain.
 
@@ -86,9 +86,9 @@ What is deliberately not used: IaaS VMs, containers/Kubernetes, on-premise hosti
 
 Monthly cost = Vercel Hobby $0 + Neon Free $0 + fonts $0 + domain $0 = **$0 (₹0) per month**. The repository creates no paid resource and needs no payment card; the Neon resource was provisioned on the Free plan with no paid add-on.
 
-Live proof checked on 30 December 2026: `https://cloudwise-hazel.vercel.app/` returned HTTP 200, `GET /api/health` returned `{"roll_no":"2500321540023","problem":2,"commit":"73bc148"}`, and `POST /api/estimate` returned the reference case (`PaaS`, `public`, PaaS total `8340`, mixed compute `7056`). The Neon-backed path was also verified locally and on production: `POST /api/scenarios` returned `201`, and `/scenario/{id}` and `/compare` returned `200` with the saved inputs recomputed. The production database contains two seeded demo scenarios, "College ERP" and "Food delivery".
+Live proof checked on 30 December 2026: `https://cloudwise-hazel.vercel.app/` returned HTTP 200, `GET /health` (and `/api/health`) returned HTTP 200 with `roll_no` `2500321540023`, `problem` `2` and the deployed commit's first 7 characters, and `POST /api/estimate` returned the reference case (`PaaS`, `public`, PaaS total `8340`, mixed compute `7056`). The Neon-backed path was also verified locally and on production: `POST /api/scenarios` returned `201`, and `/scenario/{id}` and `/compare` returned `200` with the saved inputs recomputed. The production database contains two seeded demo scenarios, "College ERP" and "Food delivery".
 
-Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. `DATABASE_URL` is now set on Vercel for Production, Preview and Development, so saving and compare work live. `ROLL_NO` is set to `2500321540023` in all three environments, so `/health` returns that roll number. The latest production deploy also reported the local Git commit as `73bc148`, its first 7 characters.
+Limits of this proof: Hobby is for personal, non-commercial projects and both free tiers have fair-use/usage allowances. Above hackathon/demo scale, Vercel or Neon may ask for an upgrade; that would no longer be $0. `DATABASE_URL` is now set on Vercel for Production, Preview and Development, so saving and compare work live. `ROLL_NO` is set to `2500321540023` in all three environments, so `/health` returns that roll number. `commit` reports the deployed Git commit's first 7 characters.
 
 ## 5. Scaling to 800 users and what fails first
 
@@ -136,17 +136,17 @@ Environment variables:
 |---|---|---|
 | `DATABASE_URL` | For save/compare | Neon Postgres connection string. Already set by the Neon integration on Vercel and in `.env.local`. The `scenarios` table is created automatically on first query (`CREATE TABLE IF NOT EXISTS`); `db/schema.sql` has the same schema for manual setup. |
 | `ROLL_NO` | Shown by `/health` | Your roll number; returned as `roll_no`. Set to `2500321540023` on Vercel (Production, Preview, Development) and in `.env.local`. |
-| `VERCEL_GIT_COMMIT_SHA` | Optional | Set by Vercel when Git metadata is available. `/health` returns its first 7 characters, or `"local"` when missing. The latest CLI deploy returned `73bc148`. |
+| `VERCEL_GIT_COMMIT_SHA` | Optional | Set by Vercel when Git metadata is available. `/health` returns its first 7 characters, or `"local"` when missing. |
 
 Commands: `pnpm test` (32 tests through `node --test`; Node runs the TypeScript test files directly), `pnpm lint`, `pnpm build`, `pnpm start`.
 
-Vercel deployment: `DATABASE_URL` and `ROLL_NO` are already set for Production, Preview and Development. After changing either value, redeploy with `pnpm dlx vercel@latest deploy --prod --yes`. `/health` returns `"roll_no": "2500321540023"` and the deployed commit's first 7 characters (currently `73bc148`); saving, scenario pages and compare work live against Neon.
+Vercel deployment: `DATABASE_URL` and `ROLL_NO` are already set for Production, Preview and Development. After changing either value, redeploy with `pnpm dlx vercel@latest deploy --prod --yes`. `/health` returns `"roll_no": "2500321540023"` and the deployed commit's first 7 characters; saving, scenario pages and compare work live against Neon.
 
 Endpoints:
 
 | Method | Path | Purpose | Success | Errors |
 |---|---|---|---|---|
-| `GET` | `/api/health` | Deployment identity | `200 {"roll_no": "...", "problem": 2, "commit": "abc1234"}` | — |
+| `GET` | `/health` (alias `/api/health`) | Deployment identity | `200 {"roll_no": "...", "problem": 2, "commit": "abc1234"}` | — |
 | `POST` | `/api/estimate` | Validate inputs and return the full estimate | `200` estimate result (options, mixed, curves, recommendation, cheapest) | `400` invalid JSON, wrong shape, missing/excess hourly values, negative/non-numeric values, non-boolean flags |
 | `POST` | `/api/scenarios` | Save scenario inputs only | `201 {"id": "...", "name": "...", "created_at": "..."}` | `400` invalid JSON/name/input; `503` missing `DATABASE_URL`; `500` database failure |
 
@@ -157,7 +157,7 @@ Pages: `/` console homepage · `/estimate` form, results, charts, mixed plan, br
 ## 7. Links
 
 - Live app: <https://cloudwise-hazel.vercel.app>
-- Live health check: <https://cloudwise-hazel.vercel.app/api/health>
+- Live health check: <https://cloudwise-hazel.vercel.app/health>
 - Architecture diagram: [`docs/architecture.svg`](docs/architecture.svg)
 - Database: Neon `cloudwise-db` (Free, `sin1`) via the Vercel Marketplace integration, connected to Vercel project `cloudwise`; table schema in [`db/schema.sql`](db/schema.sql)
 - Environment names: [`.env.example`](.env.example)
